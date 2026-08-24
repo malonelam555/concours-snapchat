@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    >
+
+    <meta
+        name="description"
+        content="Participez à votre concours et vérifiez votre ticket gagnant."
+    >
+
+    <meta name="theme-color" content="#FFFC00">
+
+    <title>Concours Snapchat — Vérification du ticket</title>
+
+    <style>
+        /*
+         * ============================================================
+         * CONCOURS SNAPCHAT — PAGE AUTONOME
+         * ============================================================
+         * Le fichier contient volontairement le HTML, le CSS et le
+         * JavaScript afin de pouvoir être testé immédiatement.
+         *
+         * Aucun mot de passe Snapchat, code Snapchat ou token API
+         * n'est demandé ou stocké dans cette page.
+         * ============================================================
+         */
+
+        :root {
+            --snap-yellow: #fffc00;
+            --snap-yellow-dark: #e5e200;
+            --black: #050505;
+            --dark: #111111;
+            --dark-card: #181818;
+            --dark-card-hover: #202020;
+            --white: #ffffff;
+            --gray: #a5a5a5;
+            --gray-light: #d9d9d9;
+            --green: #42d392;
+            --red: #ff5c5c;
+
+            --radius-xl: 28px;
+            --radius-lg: 20px;
+            --radius-md: 15px;
+
+            --shadow:
+                0 20px 60px rgba(0, 0, 0, 0.38);
+
+            --transition:
+                220ms cubic-bezier(.2, .8, .2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            min-height: 100%;
+            background: var(--black);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Helvetica,
+                Arial,
+                sans-serif;
+
+            color: var(--white);
+            background:
+                radial-gradient(
+                    circle at 50% -10%,
+                    rgba(255, 252, 0, 0.16),
+                    transparent 36%
+                ),
+                var(--black);
+
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid rgba(255, 252, 0, 0.8);
+            outline-offset: 3px;
+        }
+
+        /* ============================================================
+           APP
+           ============================================================ */
+
+        .app {
+            position: relative;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+        }
+
+        .background-glow {
+            position: fixed;
+            z-index: 0;
+            width: 320px;
+            height: 320px;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: var(--snap-yellow);
+            filter: blur(120px);
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        .page-shell {
+            position: relative;
+            z-index: 1;
+            width: min(100%, 520px);
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding:
+                max(24px, env(safe-area-inset-top))
+                20px
+                max(24px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 8px 0 24px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .ghost-logo {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            border-radius: 13px;
+            background: var(--snap-yellow);
+            color: var(--black);
+            box-shadow: 0 8px 24px rgba(255, 252, 0, 0.16);
+        }
+
+        .ghost-logo svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.05;
+        }
+
+        .brand-name {
+            font-size: 14px;
+            font-weight: 850;
+            letter-spacing: -0.2px;
+        }
+
+        .brand-subtitle {
+            margin-top: 4px;
+            color: var(--gray);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .secure-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 11px;
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 999px;
+            color: var(--gray-light);
+            background: rgba(255,255,255,.035);
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .secure-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px rgba(66,211,146,.6);
+        }
+
+        /* ============================================================
+           PROGRESS
+           ============================================================ */
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 28px;
+        }
+
+        .step-line {
+            height: 4px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255,255,255,.09);
+            transition: var(--transition);
+        }
+
+        .step-line.active {
+            background: var(--snap-yellow);
+            box-shadow: 0 0 12px rgba(255,252,0,.25);
+        }
+
+        /* ============================================================
+           CONTENT
+           ============================================================ */
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 18px 0 34px;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            animation: screenIn 420ms ease both;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes screenIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-icon {
+            width: 74px;
+            height: 74px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 22px;
+            border-radius: 24px;
+            background: var(--snap-yellow);
+            color: var(--black);
+            box-shadow:
+                0 16px 40px rgba(255,252,0,.13);
+        }
+
+        .hero-icon svg {
+            width: 42px;
+            height: 42px;
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: var(--snap-yellow);
+            font-size: 11px;
+            font-weight: 850;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            max-width: 470px;
+            margin-bottom: 13px;
+            color: var(--white);
+            font-size: clamp(30px, 8vw, 46px);
+            font-weight: 900;
+            line-height: .98;
+            letter-spacing: -1.8px;
+        }
+
+        .description {
+            max-width: 460px;
+            margin-bottom: 30px;
+            color: var(--gray);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .description strong {
+            color: var(--gray-light);
+            font-weight: 700;
+        }
+
+        /* ============================================================
+           FORM
+           ============================================================ */
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .field-label {
+            display: block;
+            margin: 0 0 8px 4px;
+            color: var(--gray-light);
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            z-index: 1;
+            top: 50%;
+            left: 17px;
+            transform: translateY(-50%);
+            color: var(--gray);
+            pointer-events: none;
+        }
+
+        .input-icon svg {
+            display: block;
+            width: 19px;
+            height: 19px;
+        }
+
+        .input {
+            width: 100%;
+            height: 60px;
+            padding: 0 17px 0 51px;
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: var(--radius-md);
+            outline: none;
+            color: var(--white);
+            background: var(--dark-card);
+            transition:
+                border-color var(--transition),
+                background var(--transition),
+                box-shadow var(--transition);
+        }
+
+        .input::placeholder {
+            color: #6f6f6f;
+        }
+
+        .input:hover {
+            background: var(--dark-card-hover);
+        }
+
+        .input:focus {
+            border-color: rgba(255,252,0,.7);
+            background: #1c1c1c;
+            box-shadow:
+                0 0 0 4px rgba(255,252,0,.07);
+        }
+
+        .ticket-input {
+            padding-left: 17px;
+            text-align: center;
+            font-size: 25px;
+            font-weight: 850;
+            letter-spacing: 8px;
+        }
+
+        .ticket-input::placeholder {
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+
+        /* ============================================================
+           BUTTON
+           ============================================================ */
+
+        .primary-button {
+            position: relative;
+            width: 100%;
+            min-height: 60px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 15px 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            color: var(--black);
+            background: var(--snap-yellow);
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: .3px;
+            transition:
+                transform var(--transition),
+                box-shadow var(--transition),
+                background var(--transition);
+        }
+
+        .primary-button:hover {
+            transform: translateY(-2px);
+            background: #fff900;
+            box-shadow:
+                0 12px 30px rgba(255,252,0,.15);
+        }
+
+        .primary-button:active {
+            transform: translateY(0);
+        }
+
+        .primary-button:disabled {
+            cursor: not-allowed;
+            opacity: .55;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .button-arrow {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        /* ============================================================
+           PRIVACY NOTICE
+           ============================================================ */
+
+        .privacy-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 18px;
+            padding: 13px 14px;
+            border: 1px solid rgba(255,255,255,.06);
+            border-radius: 13px;
+            background: rgba(255,255,255,.025);
+            color: #888;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .privacy-notice svg {
+            width: 15px;
+            height: 15px;
+            flex: 0 0 auto;
+            margin-top: 1px;
+        }
+
+        /* ============================================================
+           LOADING
+           ============================================================ */
+
+        .loading-screen {
+            text-align: center;
+        }
+
+        .loader-ring {
+            position: relative;
+            width: 88px;
+            height: 88px;
+            margin: 0 auto 28px;
+        }
+
+        .loader-ring::before,
+        .loader-ring::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+        }
+
+        .loader-ring::before {
+            border: 4px solid rgba(255,255,255,.08);
+        }
+
+        .loader-ring::after {
+            border: 4px solid transparent;
+            border-top-color: var(--snap-yellow);
+            border-right-color: var(--snap-yellow);
+            animation: spin 850ms linear infinite;
+        }
+
+        .loader-center {
+            position: absolute;
+            inset: 14px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--dark-card);
+            color: var(--snap-yellow);
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-title {
+            margin-bottom: 9px;
+            font-size: 24px;
+            font-weight: 850;
+            letter-spacing: -.7px;
+        }
+
+        .loading-message {
+            min-height: 44px;
+            color: var(--gray);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .progress-container {
+            margin-top: 26px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255,255,255,.08);
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--snap-yellow);
+            box-shadow: 0 0 14px rgba(255,252,0,.22);
+            transition: width 80ms linear;
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 9px;
+            color: #777;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        #progressPercent {
+            color: var(--snap-yellow);
+        }
+
+        /* ============================================================
+           RESULT
+           ============================================================ */
+
+        .result {
+            text-align: center;
+        }
+
+        .result-icon {
+            width: 92px;
+            height: 92px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 24px;
+            border-radius: 30px;
+        }
+
+        .result-icon.success {
+            color: var(--black);
+            background: var(--snap-yellow);
+            box-shadow:
+                0 18px 45px rgba(255,252,0,.18);
+            animation: successPop 550ms cubic-bezier(.17,.89,.32,1.49) both;
+        }
+
+        .result-icon.error {
+            color: var(--white);
+            background: rgba(255,92,92,.12);
+            border: 1px solid rgba(255,92,92,.2);
+        }
+
+        @keyframes successPop {
+            from {
+                opacity: 0;
+                transform: scale(.55);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-icon svg {
+            width: 48px;
+            height: 48px;
+        }
+
+        .result h1 {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .result-description {
+            max-width: 400px;
+            margin: 0 auto 28px;
+            color: var(--gray);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .retry-button {
+            width: auto;
+            min-width: 190px;
+        }
+
+        /* ============================================================
+           CONFETTIS
+           ============================================================ */
+
+        #confettiContainer {
+            position: fixed;
+            z-index: 20;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .confetti {
+            position: absolute;
+            top: -20px;
+            width: 8px;
+            height: 13px;
+            animation:
+                confettiFall var(--fall-duration) linear forwards,
+                confettiSpin var(--spin-duration) linear infinite;
+        }
+
+        @keyframes confettiFall {
+            to {
+                top: 110vh;
+                transform:
+                    translateX(var(--drift))
+                    rotate(720deg);
+            }
+        }
+
+        @keyframes confettiSpin {
+            from {
+                margin-left: 0;
+            }
+
+            to {
+                margin-left: 15px;
+            }
+        }
+
+        /* ============================================================
+           FOOTER
+           ============================================================ */
+
+        .footer {
+            padding-top: 10px;
+            color: #555;
+            text-align: center;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        /* ============================================================
+           MOBILE
+           ============================================================ */
+
+        @media (max-width: 380px) {
+            .page-shell {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+
+            .brand-subtitle {
+                display: none;
+            }
+
+            .secure-badge {
+                padding: 7px 9px;
+                font-size: 9px;
+            }
+
+            h1 {
+                font-size: 31px;
+            }
+
+            .description {
+                font-size: 14px;
+            }
+        }
+
+        @media (min-width: 700px) {
+            .page-shell {
+                padding-top: 32px;
+                padding-bottom: 32px;
+            }
+
+            .content {
+                padding-top: 35px;
+            }
+        }
+
+        /* ============================================================
+           ACCESSIBILITÉ — RÉDUCTION DES ANIMATIONS
+           ============================================================ */
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="background-glow" aria-hidden="true"></div>
+
+    <!-- Les confettis sont générés uniquement lors d'un ticket gagnant -->
+    <div id="confettiContainer" aria-hidden="true"></div>
+
+    <main class="page-shell">
+
+        <!-- ========================================================
+             HEADER
+             ======================================================== -->
+
+        <header class="topbar">
+
+            <a
+                href="#"
+                class="brand"
+                aria-label="Concours — Accueil"
+                onclick="return false;"
+            >
+
+                <span class="ghost-logo" aria-hidden="true">
+
+                    <!-- Logo fantôme inspiré de l'identité visuelle Snapchat -->
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path d="
+                            M12 2.2
+                            C7.5 2.2 4.3 5.3 4.3 10.1
+                            V13.2
+                            C4.3 14.5 3.7 15.5 2.8 16.2
+                            C2.4 16.5 2.2 17 2.5 17.5
+                            C2.8 18 3.4 18.1 4 18.1
+                            C5.2 18.1 6.3 17.9 7.2 17.6
+                            C8.1 18.8 9.7 19.5 11.1 19.6
+                            C11.3 20.5 11.7 21.2 12 21.8
+                            C12.3 21.2 12.7 20.5 12.9 19.6
+                            C14.3 19.5 15.9 18.8 16.8 17.6
+                            C17.7 17.9 18.8 18.1 20 18.1
+                            C20.6 18.1 21.2 18 21.5 17.5
+                            C21.8 17 21.6 16.5 21.2 16.2
+                            C20.3 15.5 19.7 14.5 19.7 13.2
+                            V10.1
+                            C19.7 5.3 16.5 2.2 12 2.2Z
+                        "/>
+
+                        <circle
+                            cx="9"
+                            cy="11"
+                            r="1.15"
+                            fill="#FFFC00"
+                        />
+
+                        <circle
+                            cx="15"
+                            cy="11"
+                            r="1.15"
+                            fill="#FFFC00"
+                        />
+                    </svg>
+
+                </span>
+
+                <span class="brand-text">
+                    <span class="brand-name">CONCOURS</span>
+                    <span class="brand-subtitle">Vérification du ticket</span>
+                </span>
+
+            </a>
+
+            <div class="secure-badge">
+                <span class="secure-dot"></span>
+                Participation sécurisée
+            </div>
+
+        </header>
+
+        <!-- ========================================================
+             INDICATEUR D'ÉTAPES
+             ======================================================== -->
+
+        <div
+            class="steps"
+            aria-label="Progression du concours"
+            role="progressbar"
+            aria-valuemin="1"
+            aria-valuemax="3"
+            aria-valuenow="1"
+            id="stepsProgress"
+        >
+            <div class="step-line active"></div>
+            <div class="step-line"></div>
+            <div class="step-line"></div>
+        </div>
+
+        <!-- ========================================================
+             CONTENU PRINCIPAL
+             ======================================================== -->
+
+        <section class="content">
+
+            <!-- ====================================================
+                 PAGE 1 — PSEUDO
+                 ==================================================== -->
+
+            <section
+                class="screen active"
+                id="screenPseudo"
+                aria-labelledby="pseudoTitle"
+            >
+
+                <div class="hero-icon" aria-hidden="true">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7"/>
+                        <path d="M2 7h20v5H2z"/>
+                        <path d="M12 7v14"/>
+                        <path d="M12 7H8.5a2.5 2.5 0 1 1 2.5-2.5C11 5.9 12 7 12 7Z"/>
+                        <path d="M12 7h3.5A2.5 2.5 0 1 0 13 4.5C13 5.9 12 7 12 7Z"/>
+                    </svg>
+
+                </div>
+
+                <div class="eyebrow">Étape 1 sur 3</div>
+
+                <h1 id="pseudoTitle">
+                    🎁 FÉLICITATIONS !
+                </h1>
+
+                <p class="description">
+                    Vous avez été sélectionné pour participer à
+                    <strong>notre concours.</strong>
+                    Commencez par renseigner votre pseudo Snapchat.
+                </p>
+
+                <form id="pseudoForm" novalidate>
+
+                    <div class="form-group">
+
+                        <label
+                            class="field-label"
+                            for="snapchatUsername"
+                        >
+                            Votre pseudo Snapchat
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span
+                                class="input-icon"
+                                aria-hidden="true"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M4 21a8 8 0 0 1 16 0"/>
+                                </svg>
+                            </span>
+
+                            <input
+                                class="input"
+                                id="snapchatUsername"
+                                name="snapchatUsername"
+                                type="text"
+                                autocomplete="nickname"
+                                inputmode="text"
+                                maxlength="50"
+                                placeholder="Ex. monpseudo"
+                                required
+                                aria-required="true"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                    >
+                        SUIVANT
+                        <span
+                            class="button-arrow"
+                            aria-hidden="true"
+                        >
+                            →
+                        </span>
+                    </button>
+
+                </form>
+
+                <div class="privacy-notice">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 3 4.5 6v5.5c0 4.7 3.1 8.5 7.5 9.5 4.4-1 7.5-4.8 7.5-9.5V6L12 3Z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+
+                    <span>
+                        Vos informations sont collectées uniquement pour
+                        la gestion de votre participation et le traitement
+                        éventuel de votre gain.
+                    </span>
+
+                </div>
+
+            </section>
+
+            <!-- ====================================================
+                 PAGE DE CHARGEMENT 1
+                 ==================================================== -->
+
+            <section
+                class="screen loading-screen"
+                id="screenLoadingOne"
+                aria-live="polite"
+                aria-label="Préparation de votre participation"
+            >
+
+                <div class="loader-ring" aria-hidden="true">
+                    <div
+                        class="loader-center"
+                        id="loaderPercentOne"
+                    >
+                        0%
+                    </div>
+                </div>
+
+                <h2 class="loading-title">
+                    Un instant…
+                </h2>
+
+                <p
+                    class="loading-message"
+                    id="loadingMessageOne"
+                >
+                    Préparation de votre participation…
+                </p>
+
+                <div class="progress-container">
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-bar"
+                            id="progressBarOne"
+                        ></div>
+                    </div>
+
+                    <div class="progress-meta">
+                        <span>TRAITEMENT</span>
+                        <span id="progressPercentOne">0%</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ====================================================
+                 PAGE 2 — NUMÉRO
+                 ==================================================== -->
+
+            <section
+                class="screen"
+                id="screenPhone"
+                aria-labelledby="phoneTitle"
+            >
+
+                <div class="hero-icon" aria-hidden="true">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <rect
+                            x="6"
+                            y="2"
+                            width="12"
+                            height="20"
+                            rx="2"
+                        />
+                        <path d="M10 5h4"/>
+                        <path d="M11 18h2"/>
+                    </svg>
+
+                </div>
+
+                <div class="eyebrow">Étape 2 sur 3</div>
+
+                <h1 id="phoneTitle">
+                    📱 VOS COORDONNÉES
+                </h1>
+
+                <p class="description">
+                    Indiquez votre numéro afin que
+                    <strong>l'organisateur puisse vous contacter</strong>
+                    concernant votre gain.
+                </p>
+
+                <form id="phoneForm" novalidate>
+
+                    <div class="form-group">
+
+                        <label
+                            class="field-label"
+                            for="phoneNumber"
+                        >
+                            Votre numéro de téléphone
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span
+                                class="input-icon"
+                                aria-hidden="true"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+                                    <rect
+                                        x="6"
+                                        y="2"
+                                        width="12"
+                                        height="20"
+                                        rx="2"
+                                    />
+                                    <path d="M10 5h4"/>
+                                    <path d="M11 18h2"/>
+                                </svg>
+                            </span>
+
+                            <input
+                                class="input"
+                                id="phoneNumber"
+                                name="phoneNumber"
+                                type="tel"
+                                autocomplete="tel"
+                                inputmode="tel"
+                                maxlength="25"
+                                placeholder="+32 4XX XX XX XX"
+                                required
+                                aria-required="true"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                    >
+                        CONTINUER
+                        <span
+                            class="button-arrow"
+                            aria-hidden="true"
+                        >
+                            →
+                        </span>
+                    </button>
+
+                </form>
+
+                <div class="privacy-notice">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 3 4.5 6v5.5c0 4.7 3.1 8.5 7.5 9.5 4.4-1 7.5-4.8 7.5-9.5V6L12 3Z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+
+                    <span>
+                        Le numéro est utilisé uniquement pour permettre
+                        à l'organisateur de vous recontacter au sujet
+                        du concours et d'un éventuel gain.
+                    </span>
+
+                </div>
+
+            </section>
+
+            <!-- ====================================================
+                 PAGE DE CHARGEMENT 2
+                 ==================================================== -->
+
+            <section
+                class="screen loading-screen"
+                id="screenLoadingTwo"
+                aria-live="polite"
+                aria-label="Préparation de l'étape suivante"
+            >
+
+                <div class="loader-ring" aria-hidden="true">
+                    <div
+                        class="loader-center"
+                        id="loaderPercentTwo"
+                    >
+                        0%
+                    </div>
+                </div>
+
+                <h2 class="loading-title">
+                    Vérification…
+                </h2>
+
+                <p
+                    class="loading-message"
+                    id="loadingMessageTwo"
+                >
+                    Enregistrement de vos informations…
+                </p>
+
+                <div class="progress-container">
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-bar"
+                            id="progressBarTwo"
+                        ></div>
+                    </div>
+
+                    <div class="progress-meta">
+                        <span>PRÉPARATION</span>
+                        <span id="progressPercentTwo">0%</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ====================================================
+                 PAGE 3 — TICKET
+                 ==================================================== -->
+
+            <section
+                class="screen"
+                id="screenTicket"
+                aria-labelledby="ticketTitle"
+            >
+
+                <div class="hero-icon" aria-hidden="true">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="
+                            M4 5h16
+                            v4a2 2 0 0 0 0 4v4
+                            H4v-4a2 2 0 0 0 0-4V5Z
+                        "/>
+
+                        <path
+                            d="M12 7v2"
+                            stroke-dasharray="1 2"
+                        />
+
+                        <path
+                            d="M12 15v2"
+                            stroke-dasharray="1 2"
+                        />
+
+                    </svg>
+
+                </div>
+
+                <div class="eyebrow">Étape 3 sur 3</div>
+
+                <h1 id="ticketTitle">
+                    🎟️ CONFIRMATION DU TICKET
+                </h1>
+
+                <p class="description">
+                    L'organisateur vous a communiqué personnellement
+                    un <strong>numéro de ticket</strong>.
+                    Entrez-le ci-dessous pour vérifier votre gain.
+                </p>
+
+                <form id="ticketForm" novalidate>
+
+                    <div class="form-group">
+
+                        <label
+                            class="field-label"
+                            for="ticketNumber"
+                        >
+                            Numéro de ticket
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <input
+                                class="input ticket-input"
+                                id="ticketNumber"
+                                name="ticketNumber"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                maxlength="4"
+                                pattern="[0-9]{4}"
+                                placeholder="0000"
+                                required
+                                aria-required="true"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                    >
+                        VÉRIFIER MON TICKET
+                        <span
+                            class="button-arrow"
+                            aria-hidden="true"
+                        >
+                            ✓
+                        </span>
+                    </button>
+
+                </form>
+
+                <p
+                    id="ticketError"
+                    role="alert"
+                    style="
+                        display:none;
+                        margin-top:16px;
+                        padding:13px 15px;
+                        border-radius:13px;
+                        color:#ff8585;
+                        background:rgba(255,92,92,.08);
+                        border:1px solid rgba(255,92,92,.15);
+                        font-size:12px;
+                        line-height:1.5;
+                        text-align:center;
+                    "
+                >
+                    ❌ Ticket non reconnu<br>
+                    Vérifiez le numéro qui vous a été communiqué
+                    par l'organisateur.
+                </p>
+
+            </section>
+
+            <!-- ====================================================
+                 PAGE DE VALIDATION FINALE
+                 ==================================================== -->
+
+            <section
+                class="screen loading-screen"
+                id="screenFinalLoading"
+                aria-live="polite"
+                aria-label="Validation du ticket"
+            >
+
+                <div class="loader-ring" aria-hidden="true">
+                    <div
+                        class="loader-center"
+                        id="loaderPercentFinal"
+                    >
+                        0%
+                    </div>
+                </div>
+
+                <h2 class="loading-title">
+                    Validation du ticket…
+                </h2>
+
+                <p
+                    class="loading-message"
+                    id="loadingMessageFinal"
+                >
+                    Vérification du numéro…
+                </p>
+
+                <div class="progress-container">
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-bar"
+                            id="progressBarFinal"
+                        ></div>
+                    </div>
+
+                    <div class="progress-meta">
+                        <span>VALIDATION</span>
+                        <span id="progressPercentFinal">0%</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ====================================================
+                 RÉSULTAT GAGNANT
+                 ==================================================== -->
+
+            <section
+                class="screen result"
+                id="screenSuccess"
+                aria-labelledby="successTitle"
+                aria-live="polite"
+            >
+
+                <div
+                    class="result-icon success"
+                    aria-hidden="true"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M5 12.5 9.5 17 19 7.5"/>
+                    </svg>
+
+                </div>
+
+                <div class="eyebrow">
+                    TICKET VALIDÉ
+                </div>
+
+                <h1 id="successTitle">
+                    🎉 FÉLICITATIONS !
+                </h1>
+
+                <p class="result-description">
+                    Votre ticket est gagnant !
+                    <br><br>
+                    L'organisateur vous contactera prochainement
+                    pour votre gain.
+                </p>
+
+            </section>
+
+            <!-- ====================================================
+                 RÉSULTAT NON GAGNANT / ERREUR
+                 ==================================================== -->
+
+            <section
+                class="screen result"
+                id="screenInvalid"
+                aria-labelledby="invalidTitle"
+                aria-live="polite"
+            >
+
+                <div
+                    class="result-icon error"
+                    aria-hidden="true"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                    >
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M9 9l6 6"/>
+                        <path d="M15 9l-6 6"/>
+                    </svg>
+
+                </div>
+
+                <div class="eyebrow">
+                    VÉRIFICATION
+                </div>
+
+                <h1 id="invalidTitle">
+                    ❌ Ticket non reconnu
+                </h1>
+
+                <p class="result-description">
+                    Vérifiez le numéro qui vous a été communiqué
+                    par l'organisateur.
+                </p>
+
+                <button
+                    class="primary-button retry-button"
+                    id="retryButton"
+                    type="button"
+                >
+                    RÉESSAYER
+                </button>
+
+            </section>
+
+        </section>
+
+        <!-- ========================================================
+             FOOTER
+             ======================================================== -->
+
+        <footer class="footer">
+            Concours — Vérification du ticket
+            <br>
+            Vos informations sont utilisées pour la gestion
+            de votre participation.
+        </footer>
+
+    </main>
+</div>
+
+
+<script>
+    /*
+     * ================================================================
+     * CONFIGURATION DU CONCOURS
+     * ================================================================
+     *
+     * L'organisateur peut modifier cette liste.
+     *
+     * IMPORTANT :
+     * Pour un véritable système sécurisé, la validation des tickets
+     * devrait être effectuée côté serveur. Une liste située dans le
+     * JavaScript du navigateur peut être consultée par un visiteur.
+     *
+     * Cette version correspond à une démonstration/frontend autonome.
+     */
+
+    const winningTickets = [
+        "0001",
+        "0002",
+        "0003",
+        "0004",
+        "0005",
+        "6271",
+        "6328",
+        "7361",
+        "0271"
+    ];
+
+
+    /*
+     * ================================================================
+     * DONNÉES DE PARTICIPATION
+     * ================================================================
+     */
+
+    const participant = {
+        snapchatUsername: "",
+        phoneNumber: "",
+        ticketNumber: "",
+        participatedAt: null
+    };
+
+
+    /*
+     * ================================================================
+     * OUTILS
+     * ================================================================
+     */
+
+    const $ = (selector) => document.querySelector(selector);
+
+    const screens = document.querySelectorAll(".screen");
+
+    const stepLines = document.querySelectorAll(".step-line");
+
+    const stepsProgress = $("#stepsProgress");
+
+
+    function showScreen(screenId) {
+
+        screens.forEach((screen) => {
+            screen.classList.remove("active");
+        });
+
+        const target = document.getElementById(screenId);
+
+        if (!target) {
+            return;
+        }
+
+        target.classList.add("active");
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+
+    function updateSteps(step) {
+
+        stepLines.forEach((line, index) => {
+            line.classList.toggle("active", index < step);
+        });
+
+        stepsProgress.setAttribute(
+            "aria-valuenow",
+            String(Math.min(step, 3))
+        );
+    }
+
+
+    function wait(milliseconds) {
+
+        return new Promise((resolve) => {
+            setTimeout(resolve, milliseconds);
+        });
+    }
+
+
+    /*
+     * ================================================================
+     * ANIMATION DE PROGRESSION
+     * ================================================================
+     */
+
+    async function runLoadingAnimation({
+        duration,
+        progressBar,
+        percentText,
+        centerPercent,
+        messageElement,
+        messages
+    }) {
+
+        const start = performance.now();
+
+        return new Promise((resolve) => {
+
+            function animate(currentTime) {
+
+                const elapsed = currentTime - start;
+
+                const progress = Math.min(
+                    elapsed / duration,
+                    1
+                );
+
+                const percentage = Math.round(progress * 100);
+
+                progressBar.style.width = `${percentage}%`;
+
+                percentText.textContent = `${percentage}%`;
+
+                centerPercent.textContent = `${percentage}%`;
+
+                const messageIndex = Math.min(
+                    Math.floor(progress * messages.length),
+                    messages.length - 1
+                );
+
+                messageElement.textContent =
+                    messages[messageIndex];
+
+                if (progress < 1) {
+
+                    requestAnimationFrame(animate);
+
+                } else {
+
+                    resolve();
+
+                }
+            }
+
+            requestAnimationFrame(animate);
+        });
+    }
+
+
+    /*
+     * ================================================================
+     * PAGE 1 — PSEUDO
+     * ================================================================
+     */
+
+    $("#pseudoForm").addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const input = $("#snapchatUsername");
+
+        const username = input.value.trim();
+
+        if (!username) {
+
+            input.focus();
+
+            return;
+        }
+
+        participant.snapchatUsername = username;
+
+        updateSteps(1);
+
+        showScreen("screenLoadingOne");
+
+        await runLoadingAnimation({
+            duration: 3000,
+            progressBar: $("#progressBarOne"),
+            percentText: $("#progressPercentOne"),
+            centerPercent: $("#loaderPercentOne"),
+            messageElement: $("#loadingMessageOne"),
+            messages: [
+                "Préparation de votre participation…",
+                "Enregistrement de vos informations…",
+                "Préparation de l'étape suivante…"
+            ]
+        });
+
+        await wait(300);
+
+        updateSteps(2);
+
+        showScreen("screenPhone");
+
+        $("#phoneNumber").focus();
+
+    });
+
+
+    /*
+     * ================================================================
+     * PAGE 2 — NUMÉRO
+     * ================================================================
+     */
+
+    $("#phoneForm").addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const input = $("#phoneNumber");
+
+        const phone = input.value.trim();
+
+        if (!phone || phone.length < 6) {
+
+            input.focus();
+
+            return;
+        }
+
+        participant.phoneNumber = phone;
+
+        updateSteps(2);
+
+        showScreen("screenLoadingTwo");
+
+        await runLoadingAnimation({
+            duration: 3400,
+            progressBar: $("#progressBarTwo"),
+            percentText: $("#progressPercentTwo"),
+            centerPercent: $("#loaderPercentTwo"),
+            messageElement: $("#loadingMessageTwo"),
+            messages: [
+                "Enregistrement de vos informations…",
+                "Préparation de votre participation…",
+                "Vérification de vos informations…",
+                "Préparation de l'étape suivante…"
+            ]
+        });
+
+        await wait(350);
+
+        updateSteps(3);
+
+        showScreen("screenTicket");
+
+        $("#ticketNumber").focus();
+
+    });
+
+
+    /*
+     * ================================================================
+     * PAGE 3 — TICKET
+     * ================================================================
+     */
+
+    $("#ticketNumber").addEventListener("input", (event) => {
+
+        event.target.value =
+            event.target.value
+                .replace(/\D/g, "")
+                .slice(0, 4);
+
+        $("#ticketError").style.display = "none";
+
+    });
+
+
+    $("#ticketForm").addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const input = $("#ticketNumber");
+
+        const ticket = input.value.trim();
+
+        if (!/^\d{4}$/.test(ticket)) {
+
+            $("#ticketError").style.display = "block";
+
+            input.focus();
+
+            return;
+        }
+
+        participant.ticketNumber = ticket;
+
+        participant.participatedAt =
+            new Date().toISOString();
+
+
+        /*
+         * Validation frontend.
+         *
+         * Pour une production réelle, cette vérification doit être
+         * déplacée côté serveur afin que les tickets gagnants ne
+         * soient jamais exposés dans le navigateur.
+         */
+
+        const isWinner =
+            winningTickets.includes(ticket);
+
+
+        if (!isWinner) {
+
+            showScreen("screenInvalid");
+
+            return;
+        }
+
+
+        /*
+         * Ticket gagnant :
+         * animation finale de validation.
+         */
+
+        showScreen("screenFinalLoading");
+
+        await runLoadingAnimation({
+            duration: 3000,
+            progressBar: $("#progressBarFinal"),
+            percentText: $("#progressPercentFinal"),
+            centerPercent: $("#loaderPercentFinal"),
+            messageElement: $("#loadingMessageFinal"),
+            messages: [
+                "Vérification du numéro…",
+                "Confirmation de votre ticket…",
+                "Validation du gain…",
+                "Préparation du résultat…"
+            ]
+        });
+
+        await wait(350);
+
+        showScreen("screenSuccess");
+
+        createConfetti();
+
+    });
+
+
+    /*
+     * ================================================================
+     * RETOUR / RÉESSAI
+     * ================================================================
+     */
+
+    $("#retryButton").addEventListener("click", () => {
+
+        $("#ticketNumber").value = "";
+
+        $("#ticketError").style.display = "none";
+
+        showScreen("screenTicket");
+
+        $("#ticketNumber").focus();
+
+    });
+
+
+    /*
+     * ================================================================
+     * CONFETTIS
+     * ================================================================
+     */
+
+    function createConfetti() {
+
+        const container = $("#confettiContainer");
+
+        container.innerHTML = "";
+
+        const pieces = 80;
+
+        for (let index = 0; index < pieces; index++) {
+
+            const piece = document.createElement("span");
+
+            piece.className = "confetti";
+
+            const left =
+                Math.random() * 100;
+
+            const duration =
+                2.5 + Math.random() * 2;
+
+            const spinDuration =
+                .5 + Math.random() * 1;
+
+            const drift =
+                `${-100 + Math.random() * 200}px`;
+
+            const size =
+                5 + Math.random() * 6;
+
+            piece.style.left = `${left}%`;
+
+            piece.style.width = `${size}px`;
+
+            piece.style.height =
+                `${size * 1.6}px`;
+
+            piece.style.background =
+                index % 2 === 0
+                    ? "#FFFC00"
+                    : "#FFFFFF";
+
+            piece.style.setProperty(
+                "--fall-duration",
+                `${duration}s`
+            );
+
+            piece.style.setProperty(
+                "--spin-duration",
+                `${spinDuration}s`
+            );
+
+            piece.style.setProperty(
+                "--drift",
+                drift
+            );
+
+            piece.style.animationDelay =
+                `${Math.random() * .5}s`;
+
+            container.appendChild(piece);
+        }
+
+        setTimeout(() => {
+
+            container.innerHTML = "";
+
+        }, 5500);
+
+    }
+
+
+    /*
+     * ================================================================
+     * EMPÊCHER LES FORMULAIRES DE RECHARGER LA PAGE
+     * ================================================================
+     */
+
+    window.addEventListener("beforeunload", () => {
+
+        /*
+         * Aucun secret n'est conservé ici.
+         * Cette fonction existe uniquement comme point d'extension
+         * si une logique d'abandon doit être ajoutée plus tard.
+         */
+
+    });
+
+</script>
+
+</body>
+</html>
